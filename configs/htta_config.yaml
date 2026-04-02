@@ -1,0 +1,43 @@
+# ========== 基础配置 ==========
+backbone: "vit_base_patch16_224"                                  # timm ViT 模型名 (预训练于ImageNet-1k)
+image_size: 224                                                   # ViT 输入尺寸
+batch_size: 64
+seed: 42
+num_workers: 4
+
+# ========== 路径配置 ==========
+data_dir: "/home/fameng/project/BPT-VLM/data"                    # 通用数据集根目录
+log_root: "/home/yfj/htta/model"                                  # 模型权重目录
+output_dir: "./result"                                            # 输出结果目录
+
+# ========== ImageNet-C 路径 ==========
+imagenet_c_root: "/home/yfj/imagenet-c"
+
+# ========== Stable Diffusion 配置 ==========
+sd_version: "2-1"                                                 # SD版本: 1-4, 1-5, 2-0, 2-1
+local_model_path: "/home/yfj/htta/model/AI-ModelScope/stable-diffusion-2-1-base"
+dtype: "float16"
+
+# ========== 权重计算配置 ==========
+weight_type: "tif"
+occlusion_ratio: 0.8                                              # 正态分布遮挡比例
+
+# ========== 关键时间步定位 ==========
+num_inference_steps: 50                                           # 采样器推理步数
+sampler_type: "DDIM"                                              # 采样器类型
+
+# ========== CKA层选择 ==========
+top_k_layers: 4                                                   # CKA最低的前N层
+
+# ========== 关系蒸馏 + 锚定正则 ==========
+lr_ln: 0.0001                                                     # LayerNorm 学习率
+lr_sa: 0.00001                                                    # Self-Attention 学习率
+lambda_rel: 0.1                                                   # 蒸馏损失权重
+lambda_anchor: 0.1                                                # 锚定损失权重
+tau: 0.1                                                          # 相似度矩阵softmax温度
+tta_steps: 1                                                      # 每样本梯度更新步数
+
+# ========== Batch / Online TTA ==========
+online_mode: true                                                 # true=在线适应(不reset), false=episodic(每样本reset)
+unet_sub_batch: 8                                                 # UNet前向子批次大小(控制显存)
+grad_clip_norm: 1.0                                               # 梯度裁剪最大范数

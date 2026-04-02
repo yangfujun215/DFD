@@ -1,0 +1,21 @@
+.idea/
+.claude/
+__pycache__/
+*.py[cod]
+
+# Local crash dumps and temp artifacts
+*.stackdump
+
+# Model checkpoints and downloaded weights
+model/
+*.ckpt
+*.bin
+*.safetensors
+
+# Hugging Face and similar caches
+.cache/
+
+# Common virtual environments
+.venv/
+venv/
+env/

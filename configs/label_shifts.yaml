@@ -1,0 +1,76 @@
+# ========== Experiment: label_shifts (Wild Setting — Label Distribution Shift) ==========
+# Pre-generated sampling indices create imbalanced label distribution
+# 100,000 total samples (with replacement from 50,000), class order shuffled
+exp_type: "label_shifts"
+
+# ========== Base Model ==========
+backbone: "vit_base_patch16_224"
+image_size: 224
+seed: 42
+num_workers: 4
+
+# ========== Data ==========
+dataset: "imagenet_c"
+imagenet_c_root: "/home/yfj/imagenet-c"
+corruptions:
+  - gaussian_noise
+  - shot_noise
+  - impulse_noise
+  - defocus_blur
+  - glass_blur
+  - motion_blur
+  - zoom_blur
+  - snow
+  - frost
+  - fog
+  - brightness
+  - contrast
+  - elastic_transform
+  - pixelate
+  - jpeg_compression
+severity: 5
+total_samples: 100000                                       # from 50,000 with replacement
+batch_size: 64
+shuffle: false                                              # use pre-defined sample order
+
+# ========== Label Shift Config ==========
+# Index file pattern: seed{seed}_total_{total_samples}_ir_{imbalance_ratio}_class_order_shuffle_yes.npy
+label_shift_index_dir: "/path/to/label_shift_indices"       # TODO: set actual path
+imbalance_ratio: 500000                                     # options: [1, 1000, 2000, 3000, 4000, 5000, 500000]
+
+# ========== Evaluation ==========
+eval_metrics: ["top1", "top5"]
+
+# ========== Paths ==========
+data_dir: "/home/fameng/project/BPT-VLM/data"
+log_root: "/home/yfj/htta/model"
+output_dir: "./result/label_shifts"
+
+# ========== Stable Diffusion ==========
+sd_version: "2-1"
+local_model_path: "/home/yfj/htta/model/AI-ModelScope/stable-diffusion-2-1-base"
+dtype: "float16"
+
+# ========== Weight Calculation ==========
+weight_type: "tif"
+occlusion_ratio: 0.8
+
+# ========== Critical Timestep ==========
+num_inference_steps: 50
+sampler_type: "DDIM"
+
+# ========== CKA Layer Selection ==========
+top_k_layers: 4
+
+# ========== Relational Distillation + Anchor ==========
+lr_ln: 0.0001
+lr_sa: 0.00001
+lambda_rel: 0.1
+lambda_anchor: 0.1
+tau: 0.1
+tta_steps: 1
+
+# ========== Batch / Online TTA ==========
+online_mode: true
+unet_sub_batch: 8
+grad_clip_norm: 1.0

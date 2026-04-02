@@ -1,0 +1,57 @@
+# ========== Experiment: spurious — ColoredMNIST (Biased Setting) ==========
+# Binary classification with color as spurious attribute
+# 4-group evaluation, same structure as Waterbirds
+# Learning rate multiplied by 5
+exp_type: "spurious"
+spurious_dataset: "coloredmnist"
+
+# ========== Base Model ==========
+backbone: "vit_base_patch16_224"
+image_size: 224
+num_classes: 2
+seed: 42
+num_workers: 4
+
+# ========== Data ==========
+dataset: "coloredmnist"
+coloredmnist_root: "/path/to/ColoredMNIST"                 # TODO: set actual path
+batch_size: 64
+shuffle: true
+
+# ========== Group Evaluation ==========
+num_groups: 4
+eval_metrics: ["group_acc", "avg_acc", "worst_group_acc"]
+
+# ========== Paths ==========
+data_dir: "/home/fameng/project/BPT-VLM/data"
+log_root: "/home/yfj/htta/model"
+output_dir: "./result/spurious_coloredmnist"
+
+# ========== Stable Diffusion ==========
+sd_version: "2-1"
+local_model_path: "/home/yfj/htta/model/AI-ModelScope/stable-diffusion-2-1-base"
+dtype: "float16"
+
+# ========== Weight Calculation ==========
+weight_type: "tif"
+occlusion_ratio: 0.8
+
+# ========== Critical Timestep ==========
+num_inference_steps: 50
+sampler_type: "DDIM"
+
+# ========== CKA Layer Selection ==========
+top_k_layers: 4
+
+# ========== Relational Distillation + Anchor (lr_mul = 5) ==========
+lr_ln: 0.0005                                               # 5x of normal (0.0001)
+lr_sa: 0.00005                                              # 5x of normal (0.00001)
+lambda_rel: 0.1
+lambda_anchor: 0.1
+tau: 0.1
+tta_steps: 1
+
+# ========== Batch / Online TTA ==========
+online_mode: true
+unet_sub_batch: 8
+grad_clip_norm: 1.0

@@ -1,0 +1,71 @@
+# ========== Experiment: normal (Mild Setting) ==========
+# Single-domain TTA on ImageNet-C, 15 corruptions tested individually
+# Severity 5, 50,000 samples per corruption, results averaged over all 15
+exp_type: "normal"
+
+# ========== Base Model ==========
+backbone: "vit_base_patch16_224"
+image_size: 224
+seed: 42
+num_workers: 4
+
+# ========== Data ==========
+dataset: "imagenet_c"
+imagenet_c_root: "/home/yfj/imagenet-c"
+corruptions:                                                # all 15 corruptions
+  - gaussian_noise
+  - shot_noise
+  - impulse_noise
+  - defocus_blur
+  - glass_blur
+  - motion_blur
+  - zoom_blur
+  - snow
+  - frost
+  - fog
+  - brightness
+  - contrast
+  - elastic_transform
+  - pixelate
+  - jpeg_compression
+severity: 5
+samples_per_domain: 50000
+batch_size: 64                                              # dataloader batch size
+shuffle: true
+
+# ========== Evaluation ==========
+eval_metrics: ["top1", "top5"]                              # Top-1 / Top-5, averaged over 15 corruptions
+
+# ========== Paths ==========
+data_dir: "/home/fameng/project/BPT-VLM/data"
+log_root: "/home/yfj/htta/model"
+output_dir: "./result/normal"
+
+# ========== Stable Diffusion ==========
+sd_version: "2-1"
+local_model_path: "/home/yfj/htta/model/AI-ModelScope/stable-diffusion-2-1-base"
+dtype: "float16"
+
+# ========== Weight Calculation ==========
+weight_type: "tif"
+occlusion_ratio: 0.8
+
+# ========== Critical Timestep ==========
+num_inference_steps: 50
+sampler_type: "DDIM"
+
+# ========== CKA Layer Selection ==========
+top_k_layers: 4
+
+# ========== Relational Distillation + Anchor ==========
+lr_ln: 0.0001
+lr_sa: 0.00001
+lambda_rel: 0.1
+lambda_anchor: 0.1
+tau: 0.1
+tta_steps: 1
+
+# ========== Batch / Online TTA ==========
+online_mode: true
+unet_sub_batch: 8
+grad_clip_norm: 1.0
